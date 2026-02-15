@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Studio Blush | Accessories</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Razorpay -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500&display=swap');
+
+:root{
+  --bg:#f6f4f1;
+  --card:#ffffff;
+  --text:#2e2e2e;
+  --muted:#7a7a7a;
+  --accent:#b8a99a;
+}
+
+*{
+  box-sizing:border-box;
+  font-family:Poppins,sans-serif;
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+}
+
+/* HEADER */
+header{
+  text-align:center;
+  padding:35px 20px;
+}
+header h1{
+  margin:0;
+  letter-spacing:3px;
+  font-weight:400;
+}
+header p{color:var(--muted)}
+
+/* NAV */
+nav{
+  display:flex;
+  justify-content:center;
+  gap:30px;
+  margin-bottom:20px;
+}
+nav a{
+  text-decoration:none;
+  color:var(--muted);
+  font-size:14px;
+}
+
+/* PRODUCTS */
+.products{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:30px;
+  padding:40px;
+}
+
+.card{
+  background:var(--card);
+  border-radius:22px;
+  overflow:hidden;
+  box-shadow:0 15px 35px rgba(0,0,0,.08);
+  transition:.4s ease;
+  animation:fadeUp .8s ease;
+}
+.card:hover{transform:translateY(-8px)}
+
+.card img{
+  width:100%;
+  height:260px;
+  object-fit:cover;
+}
+
+.card-content{padding:18px}
+
+.price{
+  color:var(--accent);
+  font-weight:500;
+}
+
+button{
+  width:100%;
+  margin-top:10px;
+  padding:12px;
+  border:none;
+  border-radius:30px;
+  background:var(--accent);
+  color:#fff;
+  cursor:pointer;
+  font-size:14px;
+}
+
+.wishlist-btn{
+  background:#eee;
+  color:#333;
+}
+
+/* CART & WISHLIST */
+section.box{
+  padding:40px;
+  max-width:650px;
+  margin:auto;
+}
+
+.item{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:15px;
+  font-size:14px;
+}
+
+.qty button{
+  background:#ddd;
+  color:#000;
+  width:28px;
+  border-radius:50%;
+  margin:0 4px;
+}
+
+/* CHECKOUT */
+.checkout{
+  text-align:center;
+  padding:40px;
+}
+
+/* FOOTER */
+footer{
+  text-align:center;
+  padding:25px;
+  color:var(--muted);
+}
+
+/* ANIMATION */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>STUDIO BLUSH</h1>
+  <p>Minimal Accessories • For Everyone</p>
+</header>
+
+<nav>
+  <a href="#shop">Shop</a>
+  <a href="#cart">Cart</a>
+  <a href="#wishlist">Wishlist 🤍</a>
+  <a href="#checkout">Checkout</a>
+</nav>
+
+<!-- SHOP -->
+<section class="products" id="shop"></section>
+
+<!-- CART -->
+<section class="box" id="cart">
+  <h2>Your Cart</h2>
+  <div id="cartItems"></div>
+</section>
+
+<!-- WISHLIST -->
+<section class="box" id="wishlist">
+  <h2>🤍 Your Wishlist</h2>
+  <div id="wishlistItems"></div>
+</section>
+
+<!-- CHECKOUT -->
+<section class="checkout" id="checkout">
+  <h2>Checkout</h2>
+  <button onclick="pay()">Pay with Razorpay</button>
+</section>
+
+<footer>
+  © 2026 Studio Blush • Neutral Luxury
+</footer>
+
+<script>
+/* PRODUCTS – EXACTLY 8 ITEMS */
+const products=[
+ {id:1,name:"Gold Floral waist Chain Belt",price:299,img:"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQB-NcmqTbbickV6x6Tq_LOCaglh0ROlCvdaLMZUsHTEoIqCa1_e1nSUI38354e9APPFnSzHVTKRNkt2SykR7nZepyPoLgU"},
+ {id:2,name:"Chain Bracelet",price:299,img:"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcTqyhTfo6LVwyY7EmLCSof8lsckGXFBVosUuKAxKRtuivgEci2r3i3Q9PmhxZ8xdbVIAdnfbjUTxGPOIGguQ_aPtDUJsz8P1w"},
+ {id:3,name:"Leather Wrap Bracelet Set",price:899,img:"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcTk937572sWyqqhiIKEW_sCEFQ-VKu3R5UovajPIwlUzNB-jqZs8BgNse12GDN9OBg5ym0cPJtCQELfSeg3vNoH_XRuRUTMrGRrwLxaZFxbUBP4lF9RCkgj6mg"},
+ {id:4,name:"Crescent Moon and Star Necklace with Chain Bracele",price:799,img:"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQsTPIYUaDbjarpX2E-WHa1O1n72qi5IAitzQwWdTzMVz7X9KvUUEjPLHUrh4AMlTFvJWonAh1WeTN5y0jLOfTV-6Bv5nXwJqJxcAfXDUNHOLz_FvKN1aGD"},
+ {id:5,name:"Minimal Ring Set",price:699,img:"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQR-xQbo6lMuvV7Cj2bFQ8Q9jNNwLXfSJSkixm4sgv3eDoTxR9DD84oUt7iMFwYqyYuLTyLpCfBltxTR-AMfpV2ejUQlMGs"},
+ {id:6,name:"Neutral Sling Bag",price:1099,img:"https://images.unsplash.com/photo-1591561954555-607968c989ab"},
+ {id:7,name:"Puma Core Wallet",price:599,img:"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQA6JVKLR2p_BRX6VBKkBwoT-DE55STV2o9FKfIlFXfkUGg6fHyB4n6yH_POHpcTef-Ge9oA6PMiLaDJg4DN4nWplTLnXwgNw"},
+ {id:8,name:"Canvas Tote Bag",price:999,img:"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcTreqSRJxGZXJFV8ok38_Asm_-4Ev0v1IADWSfSHQ9tyEI691k2uvRxD9fzblPj_bpNKZ8RRrIBLkmDocHhbpfoFXq0YQOUz6tpiMaUYfg"}
+];
+
+/* STATE */
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+
+const shop = document.getElementById("shop");
+
+/* RENDER PRODUCTS */
+products.forEach(p=>{
+  shop.innerHTML += `
+  <div class="card">
+    <img src="${p.img}">
+    <div class="card-content">
+      <h3>${p.name}</h3>
+      <p class="price">₹${p.price}</p>
+      <button onclick="addToCart(${p.id})">Add to Cart</button>
+      <button class="wishlist-btn" onclick="toggleWishlist(${p.id})">🤍 Wishlist</button>
+    </div>
+  </div>`;
+});
+
+/* CART */
+function addToCart(id){
+  let item = cart.find(i=>i.id===id);
+  if(item) item.qty++;
+  else cart.push({...products.find(p=>p.id===id),qty:1});
+  save();
+  renderCart();
+}
+
+function renderCart(){
+  let div=document.getElementById("cartItems");
+  div.innerHTML="";
+  if(cart.length===0){
+    div.innerHTML="<p style='color:#777'>Cart is empty</p>";
+    return;
+  }
+  cart.forEach(i=>{
+    div.innerHTML+=`
+    <div class="item">
+      ${i.name} × ${i.qty}
+      <span class="qty">
+        <button onclick="i.qty--;if(i.qty<=0)cart=cart.filter(x=>x!=i);save();renderCart()">-</button>
+        <button onclick="i.qty++;save();renderCart()">+</button>
+      </span>
+    </div>`;
+  });
+}
+
+/* WISHLIST */
+function toggleWishlist(id){
+  let item = wishlist.find(i=>i.id===id);
+  if(item) wishlist = wishlist.filter(i=>i.id!==id);
+  else wishlist.push(products.find(p=>p.id===id));
+  save();
+  renderWishlist();
+}
+
+function renderWishlist(){
+  let div=document.getElementById("wishlistItems");
+  div.innerHTML="";
+  if(wishlist.length===0){
+    div.innerHTML="<p style='color:#777'>No items saved yet</p>";
+    return;
+  }
+  wishlist.forEach(i=>{
+    div.innerHTML+=`
+    <div class="item">
+      ${i.name} – ₹${i.price}
+      <button onclick="toggleWishlist(${i.id})"
+        style="background:#ddd;border:none;border-radius:20px;padding:5px 12px">
+        Remove
+      </button>
+    </div>`;
+  });
+}
+
+/* SAVE */
+function save(){
+  localStorage.setItem("cart",JSON.stringify(cart));
+  localStorage.setItem("wishlist",JSON.stringify(wishlist));
+}
+
+/* PAYMENT */
+function pay(){
+  if(cart.length===0){
+    alert("Cart is empty");
+    return;
+  }
+  var options={
+    key:"rzp_test_1234567890", // replace with your Razorpay test key
+    amount:cart.reduce((a,b)=>a+b.price*b.qty,0)*100,
+    currency:"INR",
+    name:"Studio Blush",
+    description:"Accessories Purchase",
+    handler:function(){
+      alert("Payment Successful 🎉");
+      cart=[];
+      save();
+      renderCart();
+    }
+  };
+  new Razorpay(options).open();
+}
+
+/* INIT */
+renderCart();
+renderWishlist();
+</script>
+
+</body>
+</html>
